@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NimbusMC - Yetkili Başvuru</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .server-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.disabled {
+            background: rgba(255,255,255,0.1);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .section {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        .btn-admin {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status.pending { background: #fff3cd; color: #856404; }
+        .status.accepted { background: #d4edda; color: #155724; }
+        .status.rejected { background: #f8d7da; color: #721c24; }
+
+        .admin-panel {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .notification {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .notification.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .notification.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        .login-required {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .admin-login-info {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .server-info { flex-direction: column; text-align: center; }
+            .nav { flex-direction: column; }
+            .nav-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="server-info">
+                <h1><i class="fas fa-cloud-sun"></i> NimbusMC</h1>
+                <div>
+                    <strong>IP:</strong> <span class="server-ip">nimbusmc.play-mc.online</span>
+                </div>
+            </div>
+            <div class="nav" id="mainNav">
+                <button class="nav-btn active" onclick="showSection('auth')">
+                    <i class="fas fa-user"></i> Giriş/Kayıt
+                </button>
+                <button class="nav-btn" id="applyBtn" onclick="showSection('apply')" disabled>
+                    <i class="fas fa-file-alt"></i> Yetkili Başvuru
+                </button>
+                <button class="nav-btn btn-admin" onclick="showAdminLogin()">
+                    <i class="fas fa-crown"></i> Admin
+                </button>
+                <button class="nav-btn" id="shopBtn" onclick="showSection('shop')" disabled>
+                    <i class="fas fa-store"></i> Mağaza
+                </button>
+                <button class="nav-btn" id="balanceBtn" onclick="showSection('balance')" disabled>
+                    <i class="fas fa-coins"></i> Bakiye
+                </button>
+                <button class="nav-btn" id="logoutBtn" onclick="logout()" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+        </header>
+
+        <!-- Giriş/Kayıt (İLK SAYFA) -->
+        <div id="auth" class="section active">
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Hoş Geldiniz!</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                    Sisteme giriş yapın veya yeni hesap oluşturun
+                </p>
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Kullanıcı Adı</label>
+                        <input type="text" id="loginUsername" placeholder="Kullanıcı adınızı girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Şifre</label>
+                        <input type="password" id="loginPassword" placeholder="Şifrenizi girin">
+                    </div>
+                    <button class="btn" onclick="login()">
+                        <i class="fas fa-sign-in-alt"></i> Giriş Yap
+                    </button>
+                    <p style="text-align: center; margin-top: 15px; cursor: pointer; color: #667eea;" onclick="showRegisterForm()">
+                        Hesabınız yok mu? <strong>Kayıt Ol</strong>
+                    </p>
+                </div>
+                <div id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Kullanıcı Adı</label>
+                        <input type="text" id="regUsername" placeholder="Kullanıcı adınızı girin">
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta (Opsiyonel)</label>
+                        <input type="email" id="regEmail" placeholder="E-posta adresiniz">
+                    </div>
+                    <div class="form-group">
+                        <label>Şifre</label>
+                        <input type="password" id="regPassword" placeholder="Şifrenizi girin (min 4 karakter)">
+                    </div>
+                    <button class="btn" onclick="register()">
+                        <i class="fas fa-user-plus"></i> Kayıt Ol
+                    </button>
+                    <p style="text-align: center; margin-top: 15px; cursor: pointer; color: #667eea;" onclick="showLoginForm()">
+                        Zaten hesabınız var mı? <strong>Giriş Yap</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yetkili Başvuru -->
+        <div id="apply" class="section">
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span>Hoş geldin, <span id="userName"></span>!</span>
+                <div>
+                    <i class="fas fa-coins"></i>
+                    <span class="balance" id="userBalance">0</span> Coin
+                </div>
+            </div>
+            <div class="card">
+                <h2><i class="fas fa-file-alt"></i> Yetkili Başvuru</h2>
+                <form id="applyForm">
+                    <div class="form-group">
+                        <label>İsim Soyisim</label>
+                        <input type="text" id="applyName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Yaşınız</label>
+                        <input type="number" id="applyAge" min="13" max="99" required>
+                    </div>
+                    <div class="form-group">
+                        <label>İstediğiniz Yetki</label>
+                        <select id="applyRank" required>
+                            <option value="">Seçiniz</option>
+                            <option value="Yardımcı">Yardımcı</option>
+                            <option value="Moderatör">Moderatör</option>
+                            <option value="Yönetici">Yönetici</option>
+                            <option value="Yönetim">Yönetim</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bilginiz Var mı? Açıklayın</label>
+                        <textarea id="applyKnowledge" rows="4" placeholder="Minecraft ve yetki deneyiminizi açıklayın..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Neden Bizde Olmak İstiyorsunuz?</label>
+                        <textarea id="applyReason" rows="4" placeholder="Neden NimbusMC'de yetkili olmak istiyorsunuz?" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-paper-plane"></i> Başvuruyu Gönder
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Girişi -->
+        <div id="adminLogin" class="section">
+            <div class="card">
+                <h2><i class="fas fa-crown"></i> 👑 Admin Girişi</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                    NimbusMC Admin Paneli
+                </p>
+                <div class="form-group">
+                    <label><strong>Admin Kullanıcı Adı:</strong></label>
+                    <input type="text" id="adminUsername" placeholder="admin" style="font-size: 18px; text-align: center;">
+                </div>
+                <div class="form-group">
+                    <label><strong>Admin Şifresi:</strong></label>
+                    <input type="password" id="adminPassword" placeholder="admin123" style="font-size: 18px; text-align: center;">
+                </div>
+                <button class="btn btn-admin" onclick="adminLogin()" style="font-size: 18px;">
+                    <i class="fas fa-sign-in-alt"></i> Admin Paneline Giriş
+                </button>
+                <div class="admin-login-info">
+                    <strong>📋 Demo Bilgileri:</strong><br>
+                    Kullanıcı Adı: <code>admin</code><br>
+                    Şifre: <code>admin123</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mağaza -->
+        <div id="shop" class="section">
+            <div class="login-required" id="shopLoginRequired">
+                <i class="fas fa-lock" style="font-size: 48px; color: #ccc; margin-bottom: 20px;"></i>
+                <h3>Giriş Yapmanız Gerekiyor</h3>
+                <p>Mağazayı kullanmak için lütfen giriş yapın.</p>
+                <button class="btn" onclick="showSection('auth')">Giriş Yap</button>
+            </div>
+            <div id="shopContent" style="display: none;">
+                <div class="user-info">
+                    <span>Hoş geldin, <span id="shopUserName"></span>!</span>
+                    <div>
+                        <i class="fas fa-coins"></i>
+                        <span class="balance" id="shopUserBalance">0</span> Coin
+                    </div>
+                </div>
+                <h2><i class="fas fa-store"></i> Mağaza</h2>
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div class="card" style="cursor: pointer;" onclick="buyItem('vip', 500)">
+                            <h3><i class="fas fa-star"></i> VIP Paket</h3>
+                            <p>1 Aylık VIP + Özel Tag</p>
+                            <strong style="color: #56ab2f; font-size: 24px;">500 Coin</strong>
+                        </div>
+                        <div class="card" style="cursor: pointer;" onclick="buyItem('rank', 1000)">
+                            <h3><i class="fas fa-trophy"></i> MVP Rank</h3>
+                            <p>Kalıcı MVP Rank</p>
+                            <strong style="color: #56ab2f; font-size: 24px;">1000 Coin</strong>
+                        </div>
+                        <div class="card" style="cursor: pointer;" onclick="buyItem('kit', 250)">
+                            <h3><i class="fas fa-box"></i> Özel Kit</h3>
+                            <p>Özel aylık kit</p>
+                            <strong style="color: #56ab2f; font-size: 24px;">250 Coin</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bakiye Yükle -->
+        <div id="balance" class="section">
+            <div class="login-required" id="balanceLoginRequired">
+                <i class="fas fa-lock" style="font-size: 48px; color: #ccc; margin-bottom: 20px;"></i>
+                <h3>Giriş Yapmanız Gerekiyor</h3>
+                <p>Bakiye işlemlerini kullanmak için lütfen giriş yapın.</p>
+                <button class="btn" onclick="showSection('auth')">Giriş Yap</button>
+            </div>
+            <div id="balanceContent" style="display: none;">
+                <div class="user-info">
+                    <span>Hoş geldin, <span id="balanceUserName"></span>!</span>
+                    <div>
+                        <i class="fas fa-coins"></i>
+                        <span class="balance" id="balanceUserBalance">0</span> Coin
+                    </div>
+                </div>
+                <div class="card">
+                    <h2><i class="fas fa-credit-card"></i> Bakiye Yükle</h2>
+                    <p>Admin panelinden bakiye yükleyebilirsiniz.</p>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-success" onclick="requestBalance()">
+                            <i class="fas fa-plus"></i> Bakiye Yükleme Talebi Gönder
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Paneli -->
+        <div id="admin" class="section admin-panel" style="display: none;">
+            <div class="user-info">
+                <span><i class="fas fa-crown"></i> Admin Paneli - Hoş Geldiniz!</span>
+                <button class="btn btn-danger" onclick="adminLogout()" style="width: auto; padding: 10px 20px;">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </button>
+            </div>
+            <div class="card">
+                <h2><i class="fas fa-crown"></i> Admin Kontrol Paneli</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <button class="btn btn-success" onclick="showAdminSection('applications')">
+                        <i class="fas fa-file-alt"></i> Başvurular
+                    </button>
+                    <button class="btn btn-success" onclick="showAdminSection('announcements')">
+                        <i class="fas fa-bullhorn"></i> Duyuru
+                    </button>
+                    <button class="btn btn-success" onclick="showAdminSection('users')">
+                        <i class="fas fa-users"></i> Kullanıcılar
+                    </button>
+                    <button class="btn btn-success" onclick="showAdminSection('balance')">
+                        <i class="fas fa-coins"></i> Bakiye Yönetimi
+                    </button>
+                </div>
+
+                <!-- Admin bölümleri aynı -->
+                <div id="adminApplications">
+                    <h3>📋 Yetkili Başvuruları</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı</th>
+                                <th>İsim</th>
+                                <th>Yaş</th>
+                                <th>Yetki</th>
+                                <th>Tarih</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationsTable"></tbody>
+                    </table>
+                </div>
+
+                <div id="adminAnnouncements" style="display: none;">
+                    <h3>📢 Duyuru Gönder</h3>
+                    <textarea id="announcementText" rows="4" placeholder="Sunucuya duyuru gönderin..." style="width: 100%;"></textarea>
+                    <button class="btn btn-success" onclick="sendAnnouncement()" style="width: auto; margin-top: 10px;">
+                        <i class="fas fa-paper-plane"></i> Duyuru Gönder
+                    </button>
+                </div>
+
+                <div id="adminUsers" style="display: none;">
+                    <h3>👥 Kullanıcı Listesi</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı Adı</th>
+                                <th>Bakiye</th>
+                                <th>Başvuru</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+
+                <div id="adminBalance" style="display: none;">
+                    <h3>💰 Bakiye Yükle</h3>
+                    <div class="form-group">
+                        <label>Kullanıcı Adı</label>
+                        <input type="text" id="balanceUsername" placeholder="Kullanıcı adı girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Miktar</label>
+                        <input type="number" id="balanceAmount" placeholder="Coin miktarı">
+                    </div>
+                    <button class="btn btn-success" onclick="addBalance()" style="width: auto;">
+                        <i class="fas fa-plus"></i> Bakiye Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Veri Depolama
+        let users = JSON.parse(localStorage.getItem('users')) || {};
+        let applications = JSON.parse(localStorage.getItem('applications')) || [];
+        let currentUser = localStorage.getItem('currentUser') || null;
+        let announcements = JSON.parse(localStorage.getItem('announcements')) || [];
+        let isAdmin = false;
+
+        // Sayfa yüklendiğinde giriş kontrolü
+        window.onload = function() {
+            checkLoginStatus();
+            console.log('🌟 NimbusMC - Giriş zorunlu sistem aktif!');
+            console.log('👑 Admin: admin / admin123');
+        };
+
+        function checkLoginStatus() {
+            if (currentUser && users[currentUser]) {
+                loginSuccess(currentUser);
+            }
+        }
+
+        // Giriş başarılı
+        function loginSuccess(username) {
+            currentUser = username;
+            localStorage.setItem('currentUser', username);
+            loadUserInfo();
+            enableUserFeatures();
+            showNotification('✅ Giriş başarılı! Hoş geldin ' + username + ' 🎉', 'success');
+        }
+
+        // Kullanıcı girişi
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showNotification('❌ Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+            
+            if (users[username] && users[username].password === password) {
+                loginSuccess(username);
+                document.getElementById('loginForm').style.display = 'none';
+            } else {
+                showNotification('❌ Kullanıcı adı veya şifre hatalı!', 'error');
+            }
+        }
+
+        // Kayıt
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            
+            if (!username || !password || password.length < 4) {
+                showNotification('❌ Kullanıcı adı ve şifre (min 4 karakter) gerekli!', 'error');
+                return;
+            }
+            
+            if (users[username]) {
+                showNotification('❌ Bu kullanıcı adı zaten alınmış!', 'error');
+                return;
+            }
+            
+            users[username] = { password, email: email || '', balance: 100 }; // Hoş geldin bonusu
+            localStorage.setItem('users', JSON.stringify(users));
+            loginSuccess(username);
+            showNotification('✅ Kayıt başarılı! 100 coin hoş geldin bonusu aldın! 🎁', 'success');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLoginForm() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        // Kullanıcı özelliklerini aç
+        function enableUserFeatures() {
+            document.getElementById('applyBtn').classList.remove('disabled');
+            document.getElementById('shopBtn').classList.remove('disabled');
+            document.getElementById('balanceBtn').classList.remove('disabled');
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('shopContent').style.display = 'block';
+            document.getElementById('balanceContent').style.display = 'block';
+            document.getElementById('shopLoginRequired').style.display = 'none';
+            document.getElementById('balanceLoginRequired').style.display = 'none';
+        }
+
+        // Kullanıcı özelliklerini kapat
+        function disableUserFeatures() {
+            document.getElementById('applyBtn').classList.add('disabled');
+            document.getElementById('shopBtn').classList.add('disabled');
+            document.getElementById('balanceBtn').classList.add('disabled');
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('shopContent').style.display = 'none';
+            document.getElementById('balanceContent').style.display = 'none';
+            document.getElementById('shopLoginRequired').style.display = 'block';
+            document.getElementById('balanceLoginRequired').style.display = 'block';
+        }
+
+        function loadUserInfo() {
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser;
+                document.getElementById('shopUserName').textContent = currentUser;
+                document.getElementById('balanceUserName').textContent = currentUser;
+                document.getElementById('userBalance').textContent = users[currentUser].balance;
+                document.getElementById('shopUserBalance').textContent = users[currentUser].balance;
+                document.getElementById('balanceUserBalance').textContent = users[currentUser].balance;
+            }
+        }
+
+        // Çıkış
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            disableUserFeatures();
+            showSection('auth');
+            showNotification('👋 Başarıyla çıkış yaptınız!', 'success');
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        // Bölüm değiştirme - giriş kontrolü ile
+        function showSection(sectionId) {
+            if (!currentUser && (sectionId === 'apply' || sectionId === 'shop' || sectionId === 'balance')) {
+                showNotification('❌ Lütfen önce giriş yapın!', 'error');
+                showSection('auth');
+                return;
+            }
+            
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Geri kalan fonksiyonlar aynı...
+        document.getElementById('applyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const application = {
+                id: Date.now(),
+                username: currentUser,
+                name: document.getElementById('applyName').value,
+                age: document.getElementById('applyAge').value,
+                rank: document.getElementById('applyRank').value,
+                knowledge: document.getElementById('applyKnowledge').value,
+                reason: document.getElementById('applyReason').value,
+                status: 'pending',
+                ip: 'nimbusmc.play-mc.online',
+                date: new Date().toLocaleString('tr-TR')
+            };
+            
+            applications.unshift(application);
+            localStorage.setItem('applications', JSON.stringify(applications));
+            showNotification('✅ Başvurunuz gönderildi!', 'success');
+            this.reset();
+        });
+
+        function buyItem(item, price) {
+            if (users[currentUser].balance >= price) {
+                users[currentUser].balance -= price;
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUserInfo();
+                showNotification(`✅ ${item.toUpperCase()} satın alındı!`, 'success');
+            } else {
+                showNotification('❌ Yetersiz bakiye!', 'error');
+            }
+        }
+
+        function requestBalance() {
+            showNotification('✅ Talebiniz admin paneline iletildi.', 'success');
+        }
+
+        // Admin fonksiyonları (aynı)
+        function showAdminLogin() {
+            showSection('adminLogin');
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === 'admin' && password === 'admin123') {
+                isAdmin = true;
+                document.getElementById('admin').style.display = 'block';
+                showAdminSection('applications');
+                loadApplications();
+                loadUsers();
+                showNotification('👑 Admin paneli açıldı!', 'success');
+                document.getElementById('adminUsername').value = '';
+                document.getElementById('adminPassword').value = '';
+            } else {
+                showNotification('❌ Yanlış şifre!', 'error');
+            }
+        }
+
+        function adminLogout() {
+            isAdmin = false;
+            document.getElementById('admin').style.display = 'none';
+            showSection('auth');
+        }
+
+        function showAdminSection(section) {
+            document.querySelectorAll('#admin > .card > div').forEach(s => s.style.display = 'none');
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).style.display = 'block';
+            if (section === 'applications') loadApplications();
+            if (section === 'users') loadUsers();
+        }
+
+        function loadApplications() {
+            const tbody = document.getElementById('applicationsTable');
+            tbody.innerHTML = '';
+            applications.forEach(app => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${app.username}</strong></td>
+                    <td>${app.name}</td>
+                    <td>${app.age}</td>
+                    <td><span style="color: #667eea;">${app.rank}</span></td>
+                    <td>${app.date}</td>
+                    <td><span class="status ${app.status}">${app.status === 'pending' ? '⏳ Beklemede' : app.status === 'accepted' ? '✅ Kabul' : '❌ Red'}</span></td>
+                    <td>
+                        <button class="btn btn-success" style="padding: 8px 12px; font-size: 12px; width: auto; margin-right: 5px;" onclick="acceptApplication(${app.id})">Kabul</button>
+                        <button class="btn btn-danger" style="padding: 8px 12px; font-size: 12px; width: auto;" onclick="rejectApplication(${app.id})">Red</button>
+                    </td>
+            `});
+        }
+
+        function acceptApplication(id) {
+            applications = applications.map(app => app.id === id ? {...app, status: 'accepted'} : app);
+            localStorage.setItem('applications', JSON.stringify(applications));
+            loadApplications();
+            showNotification('✅ Kabul edildi!', 'success');
+        }
+
+        function rejectApplication(id) {
+            applications = applications.map(app => app.id === id ? {...app, status: 'rejected'} : app);
+            localStorage.setItem('applications', JSON.stringify(applications));
+            loadApplications();
+            showNotification('❌ Reddedildi!', 'error');
+        }
+
+        function loadUsers() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = '';
+            Object.keys(users).forEach(username => {
+                const hasApplication = applications.filter(a => a.username === username && a.status === 'accepted').length > 0;
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${username}</strong></td>
+                    <td><span style="color: #56ab2f;">${users[username].balance} Coin</span></td>
+                    <td>${hasApplication ? '✅ Var' : '❌ Yok'}</td>
+                    <td><button class="btn btn-success" style="padding: 8px 12px; font-size: 12px;" onclick="addBalanceUser('${username}')">Bakiye Ekle</button></td>
+            `});
+        }
+
+        function addBalance() {
+            const username = document.getElementById('balanceUsername').value;
+            const amount = parseInt(document.getElementById('balanceAmount').value);
+            if (users[username]) {
+                users[username].balance += amount;
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+                showNotification(`✅ ${amount} coin eklendi!`, 'success');
+                document.getElementById('balanceUsername').value = '';
+                document.getElementById('balanceAmount').value = '';
+            }
+        }
+
+        function addBalanceUser(username) {
+            document.getElementById('balanceUsername').value = username;
+            showAdminSection('balance');
+        }
+
+        function sendAnnouncement() {
+            const text = document.getElementById('announcementText').value.trim();
+            if (text) {
+                announcements.unshift({text, date: new Date().toLocaleString('tr-TR')});
+                localStorage.setItem('announcements', JSON.stringify(announcements));
+                showNotification('📢 Duyuru gönderildi!', 'success');
+                document.getElementById('announcementText').value = '';
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = message;
+            document.querySelector('.container').insertBefore(notification, document.querySelector('.container').firstChild);
+            setTimeout(() => notification.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
